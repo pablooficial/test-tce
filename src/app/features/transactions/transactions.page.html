@@ -1,0 +1,240 @@
+<section class="transactions">
+  <div class="transactions__head flex justify-content-between align-items-start flex-wrap gap-4 mb-4">
+    <div class="transactions__intro">
+      <div class="transactions__badge flex align-items-center gap-2">
+        <i class="pi pi-list transactions__badge-icon" aria-hidden="true"></i>
+        <span>Lançamentos</span>
+      </div>
+      <h2 class="transactions__title m-0 mt-2">Transações</h2>
+      <p class="transactions__subtitle m-0 mt-2">
+        Filtre por categoria e tipo, busque pela descrição e abra o detalhe clicando na linha.
+      </p>
+    </div>
+    <p-button
+      label="Nova transação"
+      icon="pi pi-plus"
+      severity="primary"
+      styleClass="transactions__cta"
+      (onClick)="openNew()"
+    />
+  </div>
+
+  <div class="transactions-layout grid">
+    <aside class="col-12 lg:col-3">
+      <div class="filter-sidebar surface-card border-round-xl p-3">
+        <h3 class="filter-sidebar__title m-0 mb-1">Filtro categorias</h3>
+        <p class="filter-sidebar__hint m-0 mb-3">Escolha uma categoria ou veja todas.</p>
+        <ul class="filter-sidebar__list list-none m-0 p-0">
+          @for (item of sidebarCategories(); track item.id === null ? 'all' : item.id) {
+            <li class="mb-2">
+              <button
+                type="button"
+                class="filter-sidebar__item w-full text-left border-none cursor-pointer flex align-items-center gap-2"
+                [class.filter-sidebar__item--active]="isSidebarActive(item.id)"
+                (click)="selectSidebarCategory(item.id)"
+              >
+                <span class="filter-sidebar__dot" aria-hidden="true"></span>
+                {{ item.label }}
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    </aside>
+
+    <div class="col-12 lg:col-9">
+      <div class="filters-toolbar surface-card border-round-xl p-3 mb-3">
+        <div class="filters-toolbar__head flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="filters-toolbar__title m-0">Filtros</span>
+        </div>
+        <div class="filters-toolbar__row flex flex-wrap gap-3 align-items-end">
+          <div class="flex flex-column gap-2 flex-1 search-field-wrap">
+            <label for="txSearch" class="filter-field-label m-0">Buscar</label>
+            <span class="search-field">
+              <i class="pi pi-search search-field__icon" aria-hidden="true"></i>
+              <input
+                pInputText
+                inputId="txSearch"
+                class="w-full search-field__input"
+                placeholder="Descrição..."
+                [value]="listFilters().searchText"
+                (input)="onSearchChange($any($event.target).value)"
+                autocomplete="off"
+              />
+            </span>
+          </div>
+          <div class="flex flex-column gap-2" style="min-width: 220px">
+            <label for="txType" class="filter-field-label m-0">Tipo</label>
+            <p-select
+              inputId="txType"
+              [options]="typeFilterOptions"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="listFilters().typeFilter"
+              (ngModelChange)="onTypeFilterChange($event)"
+              styleClass="w-full"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card border-round-xl p-3">
+        <div class="flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h3 class="transactions-table-title m-0">Tabela transações</h3>
+          <span class="transactions-count px-3 py-1 text-sm font-semibold">
+            {{ filteredTransactions().length }}
+            {{ filteredTransactions().length === 1 ? 'registro' : 'registros' }}
+          </span>
+        </div>
+        <p-table
+          [value]="filteredTransactions()"
+          [paginator]="true"
+          [rows]="10"
+          [rowsPerPageOptions]="[5, 10, 25]"
+          [sortMode]="'single'"
+          sortField="date"
+          [sortOrder]="-1"
+          [stripedRows]="true"
+          styleClass="fin-table p-datatable-sm"
+          [tableStyle]="{ 'min-width': '42rem' }"
+          dataKey="id"
+          [rowHover]="true"
+          paginatorStyleClass="fin-paginator"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="description">
+                Descrição <p-sortIcon field="description" />
+              </th>
+              <th pSortableColumn="categoryId">
+                Categoria <p-sortIcon field="categoryId" />
+              </th>
+              <th pSortableColumn="amount" class="text-right">
+                Valor <p-sortIcon field="amount" />
+              </th>
+              <th pSortableColumn="date" class="text-right">
+                Data <p-sortIcon field="date" />
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr
+              class="txn-row"
+              (click)="goToDetail(row)"
+              (keyup.enter)="goToDetail(row)"
+              tabindex="0"
+              role="button"
+            >
+              <td class="txn-desc">{{ row.description }}</td>
+              <td>
+                <p-tag [value]="categoryName(row.categoryId)" [severity]="categorySeverity()" />
+              </td>
+              <td class="text-right">
+                <p-tag [value]="formatMoney(row.amount)" [severity]="tagSeverity(row.type)" />
+              </td>
+              <td class="text-right txn-date">{{ row.date | date: 'dd/MM/yyyy' }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="4">
+                <div class="empty-state flex flex-column align-items-center justify-content-center gap-2 py-6">
+                  <i class="pi pi-inbox empty-state__icon" aria-hidden="true"></i>
+                  <p class="m-0 font-semibold">Nenhuma transação encontrada</p>
+                  <span class="text-sm text-500 text-center px-3">
+                    Ajuste os filtros ou cadastre uma nova transação.
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+  <p-dialog
+    header="Nova transação"
+    [modal]="true"
+    [style]="{ width: 'min(560px, 96vw)' }"
+    [visible]="dialogOpen()"
+    (visibleChange)="dialogOpen.set($event)"
+    [draggable]="false"
+    [dismissableMask]="true"
+    styleClass="txn-dialog"
+    [closable]="true"
+  >
+    <form class="pt-2" [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid">
+        <div class="col-12 flex flex-column gap-2">
+          <label for="desc">Descrição</label>
+          <input pInputText id="desc" formControlName="description" class="w-full" autocomplete="off" />
+          @if (form.controls.description.invalid && form.controls.description.touched) {
+            <small class="p-error">Informe a descrição.</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="amount">Valor (R$)</label>
+          <p-inputNumber
+            inputId="amount"
+            formControlName="amount"
+            mode="currency"
+            currency="BRL"
+            locale="pt-BR"
+            class="w-full"
+            styleClass="w-full"
+          />
+          @if (form.controls.amount.invalid && form.controls.amount.touched) {
+            <small class="p-error">Informe um valor maior que zero.</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="type">Tipo</label>
+          <p-select
+            inputId="type"
+            formControlName="type"
+            [options]="typeOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Selecione"
+            styleClass="w-full"
+          />
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="cat">Categoria</label>
+          <p-select
+            inputId="cat"
+            formControlName="categoryId"
+            [options]="categoryOptions()"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Selecione"
+            styleClass="w-full"
+          />
+          @if (form.controls.categoryId.invalid && form.controls.categoryId.touched) {
+            <small class="p-error">Escolha uma categoria.</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="dt">Data</label>
+          <p-datepicker
+            inputId="dt"
+            formControlName="date"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            styleClass="w-full"
+          />
+        </div>
+      </div>
+
+      <div class="flex justify-content-end gap-2 pt-4 border-top-1 surface-border mt-3">
+        <p-button label="Cancelar" severity="secondary" type="button" (onClick)="closeDialog()" />
+        <p-button label="Salvar" icon="pi pi-check" type="submit" />
+      </div>
+    </form>
+  </p-dialog>
+</section>

@@ -1,0 +1,43 @@
+<p-toast position="top-right" />
+<div class="layout-root">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="sidebar__brand">
+      <span class="sidebar__logo pi pi-wallet"></span>
+      <span class="sidebar__title">FinTrack</span>
+    </div>
+    <span class="sidebar__section-label">Menu</span>
+    <nav class="sidebar__nav">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar__link"
+      >
+        <i class="pi pi-chart-line"></i>
+        Dashboard
+      </a>
+      <a routerLink="/transactions" routerLinkActive="is-active" class="sidebar__link">
+        <i class="pi pi-list"></i>
+        Transações
+      </a>
+    </nav>
+  </aside>
+
+  <div class="layout-main">
+    <header class="top-header">
+      <div class="top-header__titles">
+        <h1 class="top-header__page">Gestão financeira</h1>
+        <p class="top-header__sub">Visão consolidada das suas movimentações</p>
+      </div>
+      <div class="top-header__user">
+        <span class="top-header__avatar" aria-hidden="true">FT</span>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="page-shell">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

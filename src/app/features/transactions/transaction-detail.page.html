@@ -1,0 +1,130 @@
+@if (transaction(); as tx) {
+  <section class="detail">
+    <div class="detail__toolbar flex align-items-center gap-3 mb-4">
+      <p-button
+        icon="pi pi-arrow-left"
+        severity="secondary"
+        [rounded]="true"
+        (onClick)="back()"
+        ariaLabel="Voltar"
+      />
+      <div>
+        <h2 class="detail__title m-0">Detalhe da transação</h2>
+        <p class="detail__subtitle m-0 mt-1">ID #{{ tx.id }}</p>
+      </div>
+    </div>
+
+    <div class="detail-hero p-4 mb-4">
+      <div class="grid align-items-center">
+        <div class="col-12 md:col-4">
+          <span class="detail-hero__label">Valor</span>
+          <p
+            class="detail-hero__amount m-0"
+            [class.detail-amount--in]="tx.type === 'entrada'"
+            [class.detail-amount--out]="tx.type === 'saida'"
+          >
+            {{ tx.amount | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+          </p>
+        </div>
+        <div class="col-12 md:col-4">
+          <span class="detail-hero__label">Data</span>
+          <p class="detail-hero__meta m-0">{{ tx.date | date: 'dd/MM/yyyy' }}</p>
+        </div>
+        <div class="col-12 md:col-4">
+          <span class="detail-hero__label">Categoria</span>
+          <p class="detail-hero__meta m-0">{{ categoryName() }}</p>
+        </div>
+      </div>
+      <div class="mt-3 flex align-items-center gap-2 flex-wrap">
+        <span class="detail-hero__label">Tipo</span>
+        <p-tag [value]="tagLabel()" [severity]="tagSeverity()" />
+      </div>
+    </div>
+
+    <div class="detail-grid grid">
+      <div class="col-12 lg:col-8">
+        <p-card header="Gráfico por categoria (dinâmico)" styleClass="detail-chart-card">
+          @if (chartInsight(); as insight) {
+            <p class="chart-insight text-sm m-0 mb-3">
+              <span class="text-500">Saldo líquido nesta categoria (todas as transações):</span>
+              <strong class="ml-1">{{ insight.netAtCategory | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+              <span class="mx-2 text-500">·</span>
+              <span class="text-500">Esta transação (valor com sinal):</span>
+              <strong
+                class="ml-1"
+                [class.detail-amount--in]="tx.type === 'entrada'"
+                [class.detail-amount--out]="tx.type === 'saida'"
+              >
+                {{ insight.thisSigned | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+              </strong>
+            </p>
+            @if (insight.shareHint) {
+              <p class="chart-insight-hint text-sm text-500 m-0 mb-3">{{ insight.shareHint }}</p>
+            }
+          }
+          <p class="chart-help text-xs text-500 m-0 mb-3">
+            As barras azuis/cinza mostram o saldo líquido por categoria; a barra verde ou vermelha mostra só o
+            impacto deste lançamento. Os valores atualizam quando você altera dados em outras telas e volta aqui.
+          </p>
+          <div class="detail-chart-wrap">
+            @if (categoryChartData(); as chart) {
+              <p-chart
+                type="bar"
+                [data]="chart"
+                [options]="categoryChartOptions()"
+                height="280px"
+                [attr.data-chart-key]="tx.id"
+              />
+            }
+          </div>
+        </p-card>
+      </div>
+      <div class="col-12 lg:col-4">
+        <div class="history-panel surface-card p-3 h-full flex flex-column">
+          <h3 class="history-panel__title m-0 mb-3">Histórico de alterações da transação</h3>
+          <ul class="history-panel__list flex-1 list-none m-0 p-0">
+            @for (h of histories(); track h.id) {
+              <li class="history-panel__item mb-3 pb-3 border-bottom-1 surface-border">
+                <span class="block text-sm text-500">Alteração registrada</span>
+                <span class="font-medium">{{ h.changeDate | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </li>
+            } @empty {
+              <li class="text-500 text-sm">Nenhum histórico disponível.</li>
+            }
+          </ul>
+          <p-button
+            label="Apagar transação"
+            icon="pi pi-trash"
+            severity="danger"
+            styleClass="w-full mt-3"
+            (onClick)="openDeleteDialog()"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <p-button label="Voltar para lista" icon="pi pi-list" severity="secondary" (onClick)="back()" />
+    </div>
+  </section>
+
+  <p-dialog
+    header="Confirmar exclusão"
+    [modal]="true"
+    [visible]="deleteDialogVisible()"
+    (visibleChange)="deleteDialogVisible.set($event)"
+    [style]="{ width: 'min(400px, 92vw)' }"
+  >
+    <p class="m-0 mb-4">Deseja realmente apagar esta transação? Esta ação não pode ser desfeita.</p>
+    <div class="flex justify-content-end gap-2">
+      <p-button label="Cancelar" severity="secondary" (onClick)="cancelDelete()" />
+      <p-button label="Apagar" icon="pi pi-check" severity="danger" (onClick)="executeDelete()" />
+    </div>
+  </p-dialog>
+} @else {
+  <section class="detail-empty flex flex-column align-items-center justify-content-center gap-3 py-8">
+    <i class="pi pi-search detail-empty__icon" aria-hidden="true"></i>
+    <p class="m-0 text-600">Transação não encontrada.</p>
+    <p-button label="Voltar" icon="pi pi-arrow-left" (onClick)="back()" />
+  </section>
+}

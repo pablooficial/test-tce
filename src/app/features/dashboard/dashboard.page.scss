@@ -1,0 +1,143 @@
+.dashboard__badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-primary-color);
+  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-primary-color) 28%, transparent);
+}
+
+.dashboard__badge-icon {
+  font-size: 0.85rem;
+}
+
+.dashboard__title {
+  font-size: clamp(1.45rem, 2.5vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.dashboard__subtitle {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--p-text-muted-color);
+  max-width: 42rem;
+}
+
+.dashboard__filter-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--p-text-muted-color);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dashboard__loading-text {
+  font-size: 0.9rem;
+  color: var(--p-text-muted-color);
+}
+
+.kpi-grid {
+  margin-top: 0.25rem;
+}
+
+::ng-deep .kpi-card {
+  border-radius: 14px;
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+::ng-deep .kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+}
+
+::ng-deep .kpi-card .p-card-body {
+  padding: 1.35rem 1.45rem;
+}
+
+.kpi-card__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kpi-card__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--p-text-muted-color);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.kpi-card__value {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.kpi-card__value--in {
+  color: #22c55e;
+}
+
+.kpi-card__value--out {
+  color: #ef4444;
+}
+
+.kpi-card__bar {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--p-content-border-color);
+  overflow: hidden;
+}
+
+.kpi-card__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kpi-card__fill--balance {
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+}
+
+.kpi-card__fill--in {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.kpi-card__fill--out {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.chart-wrap {
+  min-height: 320px;
+  position: relative;
+}
+
+.chart-empty__icon {
+  font-size: 2.25rem;
+  color: var(--p-text-muted-color);
+  opacity: 0.85;
+}
+
+::ng-deep .chart-card {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+::ng-deep .chart-card .p-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

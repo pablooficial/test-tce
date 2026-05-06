@@ -1,0 +1,113 @@
+<section class="dashboard">
+  <div class="dashboard__head flex justify-content-between align-items-start flex-wrap gap-4">
+    <div class="dashboard__intro">
+      <div class="dashboard__badge flex align-items-center gap-2">
+        <i class="pi pi-chart-bar dashboard__badge-icon" aria-hidden="true"></i>
+        <span>Visão geral</span>
+      </div>
+      <h2 class="dashboard__title m-0 mt-2">Dashboard</h2>
+      <p class="dashboard__subtitle m-0 mt-2">
+        Resumo do período e evolução acumulada do saldo. Use o filtro para focar em uma categoria.
+      </p>
+    </div>
+    <div class="dashboard__filters flex align-items-end flex-wrap gap-3">
+      <div class="flex flex-column gap-2">
+        <label class="dashboard__filter-label m-0" for="dashCat">Filtra categorias</label>
+        <p-select
+          inputId="dashCat"
+          [options]="dashboardCategoryOptions()"
+          [ngModel]="dashboardCategoryId()"
+          (ngModelChange)="onDashboardCategoryChange($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Todas"
+          [style]="{ minWidth: '240px' }"
+        />
+      </div>
+      <p-button
+        label="Atualizar"
+        icon="pi pi-refresh"
+        severity="primary"
+        [loading]="loading()"
+        (onClick)="refresh()"
+      />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="dashboard__loading flex flex-column align-items-center justify-content-center gap-3 py-8">
+      <p-progressSpinner strokeWidth="3" ariaLabel="Carregando" />
+      <span class="dashboard__loading-text">Atualizando indicadores…</span>
+    </div>
+  } @else {
+    <div class="kpi-grid grid">
+      <div class="col-12 md:col-4">
+        <p-card styleClass="kpi-card">
+          <div class="kpi-card__inner">
+            <span class="kpi-card__label">Saldo atual</span>
+            <span class="kpi-card__value" [style.color]="balanceColor()">
+              {{ balance() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+            </span>
+            <div class="kpi-card__bar" aria-hidden="true">
+              <span
+                class="kpi-card__fill kpi-card__fill--balance"
+                [style.width.%]="barPercents().balance"
+              ></span>
+            </div>
+          </div>
+        </p-card>
+      </div>
+      <div class="col-12 md:col-4">
+        <p-card styleClass="kpi-card">
+          <div class="kpi-card__inner">
+            <span class="kpi-card__label">Entradas do mês</span>
+            <span class="kpi-card__value kpi-card__value--in">
+              {{ monthlyIncome() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+            </span>
+            <div class="kpi-card__bar" aria-hidden="true">
+              <span
+                class="kpi-card__fill kpi-card__fill--in"
+                [style.width.%]="barPercents().income"
+              ></span>
+            </div>
+          </div>
+        </p-card>
+      </div>
+      <div class="col-12 md:col-4">
+        <p-card styleClass="kpi-card">
+          <div class="kpi-card__inner">
+            <span class="kpi-card__label">Saídas do mês</span>
+            <span class="kpi-card__value kpi-card__value--out">
+              {{ monthlyExpense() | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+            </span>
+            <div class="kpi-card__bar" aria-hidden="true">
+              <span
+                class="kpi-card__fill kpi-card__fill--out"
+                [style.width.%]="barPercents().expense"
+              ></span>
+            </div>
+          </div>
+        </p-card>
+      </div>
+    </div>
+
+    <p-card header="Gráfico evolução saldo por período" styleClass="chart-card mt-4">
+      <div class="chart-wrap">
+        @if (evolutionData().labels.length === 0) {
+          <div class="chart-empty flex flex-column align-items-center justify-content-center gap-2 py-6">
+            <i class="pi pi-chart-line chart-empty__icon" aria-hidden="true"></i>
+            <p class="m-0 text-center">Sem dados suficientes para o gráfico neste filtro.</p>
+            <span class="text-sm text-500">Adicione lançamentos ou escolha outra categoria.</span>
+          </div>
+        } @else {
+          <p-chart
+            type="bar"
+            [data]="evolutionData()"
+            [options]="evolutionOptions()"
+            height="320px"
+          />
+        }
+      </div>
+    </p-card>
+  }
+</section>
