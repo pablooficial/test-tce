@@ -1,0 +1,202 @@
+<section class="categories">
+  <div class="categories__head flex justify-content-between align-items-start flex-wrap gap-4 mb-4">
+    <div class="categories__intro">
+      <div class="categories__badge flex align-items-center gap-2">
+        <i class="pi pi-folder-open categories__badge-icon" aria-hidden="true"></i>
+        <span>Classificação</span>
+      </div>
+      <h2 class="categories__title m-0 mt-2">Categorias</h2>
+      <p class="categories__subtitle m-0 mt-2">
+        Visualize, crie, edite e remova categorias. Favoritas aparecem no topo para acesso rápido.
+      </p>
+    </div>
+  </div>
+
+  @if (favoriteCategories().length > 0) {
+    <p-card header="Categorias favoritas" styleClass="categories-section mb-4">
+      <div class="fav-row flex flex-wrap gap-3">
+        @for (c of favoriteCategories(); track c.id) {
+          <button
+            type="button"
+            class="fav-chip flex align-items-center gap-2 border-none cursor-pointer"
+            (click)="openEdit(c)"
+          >
+            <span class="fav-chip__swatch" [style.background]="c.color" aria-hidden="true">
+              <i [class]="c.icon + ' fav-chip__icon'" aria-hidden="true"></i>
+            </span>
+            <span class="fav-chip__name font-semibold">{{ c.name }}</span>
+          </button>
+        }
+      </div>
+    </p-card>
+  }
+
+  <p-card header="Filtros" styleClass="categories-section mb-4">
+    <div class="flex flex-column gap-2" style="max-width: 28rem">
+      <label for="catSearch" class="filter-label m-0">Buscar por nome</label>
+      <input
+        pInputText
+        id="catSearch"
+        class="w-full"
+        placeholder="Digite para filtrar..."
+        autocomplete="off"
+        [value]="searchText()"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+    </div>
+  </p-card>
+
+  <p-card header="Lista de categorias" styleClass="categories-section">
+    <div class="cat-grid">
+      @for (c of filteredCategories(); track c.id) {
+        <article class="cat-card surface-card border-round-xl p-3 flex flex-column gap-3 h-full">
+          <div class="flex justify-content-between align-items-start gap-2">
+            <div class="flex align-items-center gap-3 min-w-0">
+              <span class="cat-card__swatch border-round-lg flex-shrink-0" [style.background]="c.color">
+                <i [class]="c.icon + ' cat-card__swatch-icon'" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <h3 class="cat-card__name m-0 text-base font-bold truncate">{{ c.name }}</h3>
+                <p class="cat-card__meta m-0 mt-1 text-sm text-500">
+                  {{ txCount(c.id) }}
+                  {{ txCount(c.id) === 1 ? 'transação' : 'transações' }}
+                  · Líquido:
+                  <span class="font-semibold">{{ netTotal(c.id) | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</span>
+                </p>
+              </div>
+            </div>
+            <div class="flex gap-1 flex-shrink-0">
+              <p-button
+                [icon]="c.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
+                [rounded]="true"
+                severity="secondary"
+                [text]="true"
+                [attr.aria-label]="c.favorite ? 'Remover dos favoritos' : 'Marcar como favorita'"
+                (onClick)="toggleFavorite(c)"
+              />
+              <p-button
+                icon="pi pi-pencil"
+                [rounded]="true"
+                severity="secondary"
+                [text]="true"
+                ariaLabel="Editar"
+                (onClick)="openEdit(c)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                [rounded]="true"
+                severity="danger"
+                [text]="true"
+                ariaLabel="Excluir"
+                (onClick)="remove(c)"
+              />
+            </div>
+          </div>
+          <div class="flex align-items-center gap-2 flex-wrap">
+            @if (c.favorite) {
+              <span class="cat-badge cat-badge--fav text-xs font-bold px-2 py-1 border-round-lg">Favorita</span>
+            }
+            <span
+              class="cat-badge text-xs font-semibold px-2 py-1 border-round-lg"
+              [style.background]="'color-mix(in srgb, ' + c.color + ' 22%, transparent)'"
+              [style.color]="c.color"
+            >
+              Cor ativa
+            </span>
+          </div>
+        </article>
+      }
+
+      <button
+        type="button"
+        class="cat-card cat-card--add border-round-xl p-3 flex flex-column align-items-center justify-content-center gap-2 cursor-pointer border-none h-full"
+        (click)="openCreate()"
+      >
+        <span class="cat-card--add__circle flex align-items-center justify-content-center border-circle">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+        </span>
+        <span class="font-semibold">Nova categoria</span>
+        <span class="text-sm text-500 text-center">Clique para abrir o formulário</span>
+      </button>
+    </div>
+  </p-card>
+</section>
+
+<p-dialog
+  [header]="editingCategoryId() !== null ? 'Editar categoria' : 'Nova categoria'"
+  [modal]="true"
+  [style]="{ width: 'min(520px, 96vw)' }"
+  [visible]="dialogOpen()"
+  (visibleChange)="dialogOpen.set($event)"
+  [draggable]="false"
+  [dismissableMask]="true"
+  styleClass="cat-dialog"
+>
+  <form class="pt-2" [formGroup]="form" (ngSubmit)="save()">
+    <div class="flex flex-column gap-2 mb-4">
+      <label for="catName">Nome categoria</label>
+      <input pInputText id="catName" formControlName="name" class="w-full" autocomplete="off" />
+      @if (form.controls.name.invalid && form.controls.name.touched) {
+        <small class="p-error">Informe o nome da categoria.</small>
+      }
+    </div>
+
+    <p class="m-0 mb-2 text-sm font-semibold">Ícone</p>
+    <div class="icon-grid mb-4">
+      @for (ic of iconOptions; track ic) {
+        <button
+          type="button"
+          class="icon-grid__btn border-round-md cursor-pointer flex align-items-center justify-content-center"
+          [class.icon-grid__btn--active]="form.controls.icon.value === ic"
+          (click)="pickIcon(ic)"
+          [attr.aria-label]="'Ícone ' + ic"
+          [attr.aria-pressed]="form.controls.icon.value === ic"
+        >
+          <i [class]="ic" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+
+    <p class="m-0 mb-2 text-sm font-semibold">Cor</p>
+    <div class="color-row flex flex-wrap gap-2 mb-4">
+      @for (hex of colorPresets; track hex) {
+        <button
+          type="button"
+          class="color-swatch border-circle cursor-pointer flex-shrink-0"
+          [class.color-swatch--active]="form.controls.color.value === hex"
+          [style.background]="hex"
+          (click)="pickColor(hex)"
+          [attr.aria-label]="'Cor ' + hex"
+          [attr.aria-pressed]="form.controls.color.value === hex"
+        ></button>
+      }
+    </div>
+
+    <label class="flex align-items-center gap-2 mb-4 cursor-pointer">
+      <input type="checkbox" formControlName="favorite" />
+      <span class="text-sm">Marcar como favorita</span>
+    </label>
+
+    <div class="preview-row flex align-items-center gap-3 p-3 border-round-lg mb-4 surface-border border-1">
+      <span
+        class="preview-row__swatch border-round-lg flex align-items-center justify-content-center flex-shrink-0"
+        [style.background]="form.controls.color.value"
+      >
+        <i [class]="form.controls.icon.value + ' preview-row__icon'" aria-hidden="true"></i>
+      </span>
+      <div class="min-w-0">
+        <p class="m-0 font-bold truncate">{{ form.controls.name.value || 'Pré-visualização' }}</p>
+        <p class="m-0 mt-1 text-sm text-500">Assim a categoria aparecerá na lista.</p>
+      </div>
+    </div>
+
+    <div class="flex justify-content-end gap-2 pt-3 border-top-1 surface-border">
+      <p-button label="Cancelar" severity="secondary" type="button" (onClick)="closeDialog()" />
+      <p-button
+        [label]="editingCategoryId() !== null ? 'Salvar' : 'Criar'"
+        icon="pi pi-check"
+        type="submit"
+      />
+    </div>
+  </form>
+</p-dialog>

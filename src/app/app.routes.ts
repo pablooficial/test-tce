@@ -25,6 +25,11 @@ export const routes: Routes = [
             (m) => m.TransactionDetailPage,
           ),
       },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/categories/categories.page').then((m) => m.CategoriesPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -49,6 +49,10 @@ export class DashboardPage {
     this.balance() >= 0 ? 'var(--fin-positive)' : 'var(--fin-negative)',
   );
 
+  readonly balanceCardStyleClass = computed(() =>
+    this.balance() >= 0 ? 'kpi-card kpi-card--balance-positive' : 'kpi-card kpi-card--balance-negative',
+  );
+
   readonly barPercents = computed(() => {
     const bal = Math.abs(this.balance());
     const inc = this.monthlyIncome();

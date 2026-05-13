@@ -44,8 +44,22 @@
   color: var(--p-text-muted-color);
 }
 
-.kpi-grid {
-  margin-top: 0.25rem;
+::ng-deep .kpi-card--balance-positive .p-card-body {
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, #22c55e 12%, transparent),
+    transparent 55%
+  );
+}
+
+::ng-deep .kpi-card--balance-negative .p-card-body {
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.4);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, #ef4444 14%, transparent),
+    transparent 55%
+  );
 }
 
 ::ng-deep .kpi-card {

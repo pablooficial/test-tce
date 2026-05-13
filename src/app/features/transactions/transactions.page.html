@@ -153,6 +153,85 @@
     </div>
   </div>
 
+  <div class="scheduled-panel surface-card border-round-xl p-3 mt-4">
+    <div class="flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+      <div>
+        <h3 class="m-0 transactions-table-title">Agendamentos</h3>
+        <p class="m-0 mt-1 text-sm text-500">
+          Lançamentos futuros com categoria obrigatória. Edite ou remova quando precisar.
+        </p>
+      </div>
+      <p-button
+        label="Novo agendamento"
+        icon="pi pi-calendar-plus"
+        severity="primary"
+        (onClick)="openNewScheduled()"
+      />
+    </div>
+    <p-table
+      [value]="sortedScheduled()"
+      [stripedRows]="true"
+      styleClass="fin-table p-datatable-sm"
+      [tableStyle]="{ 'min-width': '36rem' }"
+      dataKey="id"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Descrição</th>
+          <th>Categoria</th>
+          <th class="text-right">Valor</th>
+          <th>Tipo</th>
+          <th>Data prevista</th>
+          <th class="text-right">Ações</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td>{{ row.description }}</td>
+          <td>
+            <p-tag [value]="categoryName(row.categoryId)" [severity]="categorySeverity()" />
+          </td>
+          <td class="text-right">
+            <p-tag [value]="formatMoney(row.amount)" [severity]="tagSeverity(row.type)" />
+          </td>
+          <td>
+            <p-tag [value]="tagLabel(row.type)" [severity]="tagSeverity(row.type)" />
+          </td>
+          <td>{{ row.scheduledDate | date: 'dd/MM/yyyy' }}</td>
+          <td class="text-right">
+            <p-button
+              icon="pi pi-pencil"
+              [rounded]="true"
+              [text]="true"
+              severity="secondary"
+              ariaLabel="Editar agendamento"
+              (onClick)="editScheduled(row); $event.stopPropagation()"
+            />
+            <p-button
+              icon="pi pi-trash"
+              [rounded]="true"
+              [text]="true"
+              severity="danger"
+              ariaLabel="Remover agendamento"
+              (onClick)="removeScheduled(row); $event.stopPropagation()"
+            />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6">
+            <div class="empty-state flex flex-column align-items-center justify-content-center gap-2 py-5">
+              <i class="pi pi-calendar empty-state__icon" aria-hidden="true"></i>
+              <p class="m-0 font-semibold">Nenhum agendamento</p>
+              <span class="text-sm text-500">Crie um agendamento para lembrar lançamentos futuros.</span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
   <p-dialog
     header="Nova transação"
     [modal]="true"
@@ -233,6 +312,85 @@
 
       <div class="flex justify-content-end gap-2 pt-4 border-top-1 surface-border mt-3">
         <p-button label="Cancelar" severity="secondary" type="button" (onClick)="closeDialog()" />
+        <p-button label="Salvar" icon="pi pi-check" type="submit" />
+      </div>
+    </form>
+  </p-dialog>
+
+  <p-dialog
+    [header]="editingScheduledId() !== null ? 'Editar agendamento' : 'Novo agendamento'"
+    [modal]="true"
+    [style]="{ width: 'min(560px, 96vw)' }"
+    [visible]="scheduledDialogOpen()"
+    (visibleChange)="scheduledDialogOpen.set($event)"
+    [draggable]="false"
+    [dismissableMask]="true"
+    styleClass="txn-dialog"
+    [closable]="true"
+  >
+    <form class="pt-2" [formGroup]="scheduledForm" (ngSubmit)="saveScheduled()">
+      <div class="grid">
+        <div class="col-12 flex flex-column gap-2">
+          <label for="sdesc">Descrição</label>
+          <input pInputText id="sdesc" formControlName="description" class="w-full" autocomplete="off" />
+          @if (scheduledForm.controls.description.invalid && scheduledForm.controls.description.touched) {
+            <small class="p-error">Informe a descrição.</small>
+          }
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="samount">Valor (R$)</label>
+          <p-inputNumber
+            inputId="samount"
+            formControlName="amount"
+            mode="currency"
+            currency="BRL"
+            locale="pt-BR"
+            class="w-full"
+            styleClass="w-full"
+          />
+          @if (scheduledForm.controls.amount.invalid && scheduledForm.controls.amount.touched) {
+            <small class="p-error">Informe um valor maior que zero.</small>
+          }
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="stype">Tipo</label>
+          <p-select
+            inputId="stype"
+            formControlName="type"
+            [options]="typeOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+          />
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="scat">Categoria</label>
+          <p-select
+            inputId="scat"
+            formControlName="categoryId"
+            [options]="categoryOptions()"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Selecione"
+            styleClass="w-full"
+          />
+          @if (scheduledForm.controls.categoryId.invalid && scheduledForm.controls.categoryId.touched) {
+            <small class="p-error">Escolha uma categoria.</small>
+          }
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label for="sdt">Data prevista</label>
+          <p-datepicker
+            inputId="sdt"
+            formControlName="scheduledDate"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            styleClass="w-full"
+          />
+        </div>
+      </div>
+      <div class="flex justify-content-end gap-2 pt-4 border-top-1 surface-border mt-3">
+        <p-button label="Cancelar" severity="secondary" type="button" (onClick)="closeScheduledDialog()" />
         <p-button label="Salvar" icon="pi pi-check" type="submit" />
       </div>
     </form>

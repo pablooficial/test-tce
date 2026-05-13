@@ -42,7 +42,7 @@
   } @else {
     <div class="kpi-grid grid">
       <div class="col-12 md:col-4">
-        <p-card styleClass="kpi-card">
+        <p-card [styleClass]="balanceCardStyleClass()">
           <div class="kpi-card__inner">
             <span class="kpi-card__label">Saldo atual</span>
             <span class="kpi-card__value" [style.color]="balanceColor()">
